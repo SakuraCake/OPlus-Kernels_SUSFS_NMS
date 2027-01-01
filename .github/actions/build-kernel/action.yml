@@ -2853,6 +2853,7 @@ runs:
         CONFIG_NETFILTER_XT_MATCH_RECENT=y
         CONFIG_TMPFS_POSIX_ACL=y
         CONFIG_TMPFS_XATTR=y
+        CONFIG_USER_NS=y
         EOF
         
         if [ "${{ env.OP_RUST_BUILD }}" = "true" ]; then
