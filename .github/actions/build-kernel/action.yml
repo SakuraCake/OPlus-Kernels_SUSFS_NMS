@@ -4359,10 +4359,6 @@ runs:
         echo "   - Build time: ${BUILD_TIME}s"
         echo "::endgroup::"
 
-    - name: Boot test
-      shell: bash
-      run: bash "$GITHUB_WORKSPACE/.github/scripts/boot_test.sh" "${{ steps.collect_stats.outputs.image }}"
-
     - name: "🧬 KPM: embed KernelPatch runtime (SukiSU Nova)"
       shell: bash
       run: |
@@ -4398,6 +4394,10 @@ runs:
         [ "$AFTER" -gt "$BEFORE" ] || { echo "::error::KPM patch did not grow Image ($BEFORE -> $AFTER)"; exit 1; }
         mv -f "$IMAGE_PATH.kp" "$IMAGE_PATH"
         echo "✅ KernelPatch embedded via kptools-linux + kpimg 0.14.0: $IMAGE_PATH ($BEFORE -> $AFTER bytes)"
+
+    - name: Boot test
+      shell: bash
+      run: bash "$GITHUB_WORKSPACE/.github/scripts/boot_test.sh" "${{ steps.collect_stats.outputs.image }}"
 
     - name: Create Kernel ZIP
       id: create_zip
