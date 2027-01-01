@@ -4389,7 +4389,34 @@ runs:
         chmod +x "$KP_DIR/kptools-linux"
         sha256sum "$KP_DIR/kptools-linux" "$KP_DIR/kpimg-linux"
         BEFORE=$(stat -c%s "$IMAGE_PATH")
-        "$KP_DIR/kptools-linux" -p -i "$IMAGE_PATH" -k "$KP_DIR/kpimg-linux" -o "$IMAGE_PATH.kp"           || { echo "::error::kptools failed to patch $IMAGE_PATH"; exit 1; }
+        KP_LOG="$KP_DIR/kptools.log"
+        if ! "$KP_DIR/kptools-linux" -p -i "$IMAGE_PATH" -k "$KP_DIR/kpimg-linux" -o "$IMAGE_PATH.kp" >"$KP_LOG" 2>&1; then
+          cat "$KP_LOG"
+          echo "::error::kptools failed to patch $IMAGE_PATH"
+          exit 1
+        fi
+        cat "$KP_LOG"
+        python3 - "$IMAGE_PATH.kp" "$KP_LOG" <<'PY'
+        import re, struct, sys
+        img, log = sys.argv[1], sys.argv[2]
+        t = open(log, errors="ignore").read()
+        m = re.search(r"map_start:\s*0x([0-9a-fA-F]+)", t)
+        b = re.search(r"boundary:\s*0x([0-9a-fA-F]+)", t)
+        if not (m and b):
+            print("WARN: map PAC range not found; skip RETAA rewrite")
+            sys.exit(0)
+        start, end = int(m.group(1), 16), int(b.group(1), 16)
+        d = bytearray(open(img, "rb").read())
+        n = 0
+        for off in range(start, min(end, len(d)) - 3, 4):
+            w = struct.unpack_from("<I", d, off)[0]
+            if w in (0xD65F0BFF, 0xD65F0BDF):
+                struct.pack_into("<I", d, off, 0xD65F03C0)
+                n += 1
+        if n:
+            open(img, "wb").write(d)
+        print(f"RETAA/RETAB -> RET in map PAC range [{start:#x},{end:#x}): {n}")
+        PY
         AFTER=$(stat -c%s "$IMAGE_PATH.kp")
         [ "$AFTER" -gt "$BEFORE" ] || { echo "::error::KPM patch did not grow Image ($BEFORE -> $AFTER)"; exit 1; }
         mv -f "$IMAGE_PATH.kp" "$IMAGE_PATH"
