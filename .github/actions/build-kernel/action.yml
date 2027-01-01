@@ -4413,9 +4413,28 @@ runs:
             if w in (0xD65F0BFF, 0xD65F0BDF):
                 struct.pack_into("<I", d, off, 0xD65F03C0)
                 n += 1
-        if n:
+        pm = re.search(r"paging_init:\s*type:\s*T,\s*offset:\s*0x([0-9a-fA-F]+)", t)
+        pm_fixed = 0
+        if pm:
+            p = int(pm.group(1), 16)
+            w0 = struct.unpack_from("<I", d, p)[0]
+            if w0 in (0xD503233F, 0xD503237F):
+                struct.pack_into("<I", d, p, 0xD503245F)
+                pm_fixed += 1
+            for off in range(p + 4, min(p + 0x200, len(d)) - 3, 4):
+                w = struct.unpack_from("<I", d, off)[0]
+                if w in (0xD50323BF, 0xD50323FF):
+                    struct.pack_into("<I", d, off, 0xD503201F)
+                    pm_fixed += 1
+                elif w in (0xD65F0BFF, 0xD65F0BDF):
+                    struct.pack_into("<I", d, off, 0xD65F03C0)
+                    pm_fixed += 1
+                    break
+                elif (w & 0xFFFFFC1F) == 0xD65F0000:
+                    break
+        if n or pm_fixed:
             open(img, "wb").write(d)
-        print(f"RETAA/RETAB -> RET in map PAC range [{start:#x},{end:#x}): {n}")
+        print(f"RETAA/RETAB -> RET in map PAC range [{start:#x},{end:#x}): {n}; paging_init PAC neutralised: {pm_fixed}")
         PY
         AFTER=$(stat -c%s "$IMAGE_PATH.kp")
         [ "$AFTER" -gt "$BEFORE" ] || { echo "::error::KPM patch did not grow Image ($BEFORE -> $AFTER)"; exit 1; }
