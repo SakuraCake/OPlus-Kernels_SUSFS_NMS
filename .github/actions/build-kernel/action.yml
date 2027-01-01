@@ -1540,7 +1540,7 @@ runs:
 
         {
           printf '%s\n' 'CONFIG_KSU=y'
-          printf '%s\n' 'CONFIG_KPM=n'
+          printf '%s\n' 'CONFIG_KPM=y'
         } >> "$DEFCONFIG"
 
         echo "SUKISU" >> "${ARTIFACTS_FOLDER}/${OP_MODEL}_${OP_OS_VERSION}.txt"
