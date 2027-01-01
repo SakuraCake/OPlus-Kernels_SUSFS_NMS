@@ -4363,6 +4363,42 @@ runs:
       shell: bash
       run: bash "$GITHUB_WORKSPACE/.github/scripts/boot_test.sh" "${{ steps.collect_stats.outputs.image }}"
 
+    - name: 🧬 KPM: embed KernelPatch runtime (SukiSU Nova)
+      shell: bash
+      run: |
+        set -euo pipefail
+        if [ "${MGR_KEY:-}" != "sukisu" ]; then
+          echo "Not a SukiSU build; skip KPM embed"
+          exit 0
+        fi
+        CFG=""
+        for c in "$COMMON_KERNEL_FOLDER/out/.config" "$COMMON_KERNEL_FOLDER/.config"; do
+          if [ -f "$c" ]; then CFG="$c"; break; fi
+        done
+        if [ -z "$CFG" ]; then echo "::error::no kernel .config for KPM check"; exit 1; fi
+        if ! grep -q '^CONFIG_KPM=y' "$CFG"; then
+          echo "CONFIG_KPM is not enabled; skip KernelPatch embed"
+          exit 0
+        fi
+        IMAGE_PATH="$COMMON_KERNEL_FOLDER/out/arch/arm64/boot/Image"
+        if [ -f "$KERNEL_PLATFORM_FOLDER/out/$OP_ANDROID_VERSION-$OP_KERNEL_VERSION/dist/Image" ]; then
+          IMAGE_PATH="$KERNEL_PLATFORM_FOLDER/out/$OP_ANDROID_VERSION-$OP_KERNEL_VERSION/dist/Image"
+        elif [ -f "$KERNEL_PLATFORM_FOLDER/bazel-bin/common/kernel_aarch64/Image" ]; then
+          IMAGE_PATH="$KERNEL_PLATFORM_FOLDER/bazel-bin/common/kernel_aarch64/Image"
+        fi
+        [ -s "$IMAGE_PATH" ] || { echo "::error::Image not found for KPM patch: $IMAGE_PATH"; exit 1; }
+        KP_DIR="${RUNNER_TEMP:-/tmp}/kp"; mkdir -p "$KP_DIR"
+        curl -fsSL --retry 3 --retry-delay 2 -o "$KP_DIR/kptools-linux" "https://github.com/SukiSU-Nova/SukiSU_KernelPatch_patch/releases/download/0.14.0/kptools-linux"
+        curl -fsSL --retry 3 --retry-delay 2 -o "$KP_DIR/kpimg" "https://github.com/SukiSU-Nova/SukiSU_KernelPatch_patch/releases/download/0.14.0/kpimg"
+        chmod +x "$KP_DIR/kptools-linux"
+        sha256sum "$KP_DIR/kptools-linux" "$KP_DIR/kpimg"
+        BEFORE=$(stat -c%s "$IMAGE_PATH")
+        "$KP_DIR/kptools-linux" -p -i "$IMAGE_PATH" -k "$KP_DIR/kpimg" -o "$IMAGE_PATH.kp"           || { echo "::error::kptools failed to patch $IMAGE_PATH"; exit 1; }
+        AFTER=$(stat -c%s "$IMAGE_PATH.kp")
+        [ "$AFTER" -gt "$BEFORE" ] || { echo "::error::KPM patch did not grow Image ($BEFORE -> $AFTER)"; exit 1; }
+        mv -f "$IMAGE_PATH.kp" "$IMAGE_PATH"
+        echo "✅ KernelPatch embedded via kptools-linux + kpimg 0.14.0: $IMAGE_PATH ($BEFORE -> $AFTER bytes)"
+
     - name: Create Kernel ZIP
       id: create_zip
       shell: bash
