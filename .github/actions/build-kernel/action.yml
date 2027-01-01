@@ -4387,7 +4387,7 @@ runs:
         curl -fsSL --retry 3 --retry-delay 2 -o "$KP_DIR/kptools-linux" "https://github.com/bmax121/KernelPatch/releases/download/0.14.0/kptools-linux"
         curl -fsSL --retry 3 --retry-delay 2 -o "$KP_DIR/kpimg-linux" "https://github.com/bmax121/KernelPatch/releases/download/0.14.0/kpimg-linux"
         chmod +x "$KP_DIR/kptools-linux"
-        sha256sum "$KP_DIR/kptools-linux" "$KP_DIR/kpimg"
+        sha256sum "$KP_DIR/kptools-linux" "$KP_DIR/kpimg-linux"
         BEFORE=$(stat -c%s "$IMAGE_PATH")
         "$KP_DIR/kptools-linux" -p -i "$IMAGE_PATH" -k "$KP_DIR/kpimg-linux" -o "$IMAGE_PATH.kp"           || { echo "::error::kptools failed to patch $IMAGE_PATH"; exit 1; }
         AFTER=$(stat -c%s "$IMAGE_PATH.kp")
