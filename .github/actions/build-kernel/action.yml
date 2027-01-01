@@ -2868,19 +2868,6 @@ runs:
         CONFIG_JOLIET=y
         CONFIG_UDF_FS=y
         CONFIG_SQUASHFS=y
-        CONFIG_NF_TABLES=y
-        CONFIG_NF_TABLES_INET=y
-        CONFIG_NF_TABLES_IPV4=y
-        CONFIG_NF_TABLES_IPV6=y
-        CONFIG_NFT_NAT=y
-        CONFIG_NFT_MASQ=y
-        CONFIG_NFT_REDIR=y
-        CONFIG_NFT_COMPAT=y
-        CONFIG_NFT_CT=y
-        CONFIG_NFT_COUNTER=y
-        CONFIG_NFT_LOG=y
-        CONFIG_NFT_LIMIT=y
-        CONFIG_NFT_REJECT=y
         EOF
         
         if [ "${{ env.OP_RUST_BUILD }}" = "true" ]; then
