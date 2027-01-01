@@ -4385,7 +4385,7 @@ runs:
         [ -s "$IMAGE_PATH" ] || { echo "::error::Image not found for KPM patch: $IMAGE_PATH"; exit 1; }
         KP_DIR="${RUNNER_TEMP:-/tmp}/kp"; mkdir -p "$KP_DIR"
         curl -fsSL --retry 3 --retry-delay 2 -o "$KP_DIR/kptools-linux" "https://github.com/bmax121/KernelPatch/releases/download/0.14.0/kptools-linux"
-        curl -fsSL --retry 3 --retry-delay 2 -o "$KP_DIR/kpimg" "https://github.com/bmax121/KernelPatch/releases/download/0.14.0/kpimg-linux"
+        curl -fsSL --retry 3 --retry-delay 2 -o "$KP_DIR/kpimg-linux" "https://github.com/bmax121/KernelPatch/releases/download/0.14.0/kpimg-linux"
         chmod +x "$KP_DIR/kptools-linux"
         sha256sum "$KP_DIR/kptools-linux" "$KP_DIR/kpimg"
         BEFORE=$(stat -c%s "$IMAGE_PATH")
