@@ -116,6 +116,6 @@ elif grep -aq '^BOOTTEST PASS' "$w/log"; then
 elif grep -aq '^BOOTTEST FAIL' "$w/log"; then why=$(sed -n 's/^BOOTTEST FAIL //p' "$w/log")
 elif grep -aq '^BOOTTEST started' "$w/log"; then why="the kernel hung on the root request"
 else why="the kernel did not reach user space"; fi
-tail -n 80 "$w/log"
+tail -n 400 "$w/log"
 echo "::error::Boot test ($took s): $why"
 exit 1
