@@ -24,7 +24,7 @@
   "ip_set": true,
   "unicode": false,
   "ntsync": true,
-  "controllers": false,
+  "controllers": true,
   "big_iso": false,
   "blacklist_modules": "oplus_secure_guard_new,oplus_bsp_file_read_record",
   "uname": "5-g844001fb8721-ab14552068-4k",
