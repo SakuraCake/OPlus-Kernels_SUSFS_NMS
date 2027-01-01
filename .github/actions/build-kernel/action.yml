@@ -4384,16 +4384,16 @@ runs:
         fi
         [ -s "$IMAGE_PATH" ] || { echo "::error::Image not found for KPM patch: $IMAGE_PATH"; exit 1; }
         KP_DIR="${RUNNER_TEMP:-/tmp}/kp"; mkdir -p "$KP_DIR"
-        curl -fsSL --retry 3 --retry-delay 2 -o "$KP_DIR/kptools-linux" "https://github.com/SukiSU-Nova/SukiSU_KernelPatch_patch/releases/download/0.14.0/kptools-linux"
-        curl -fsSL --retry 3 --retry-delay 2 -o "$KP_DIR/kpimg" "https://github.com/SukiSU-Nova/SukiSU_KernelPatch_patch/releases/download/0.14.0/kpimg"
+        curl -fsSL --retry 3 --retry-delay 2 -o "$KP_DIR/kptools-linux" "https://github.com/bmax121/KernelPatch/releases/download/0.14.0/kptools-linux"
+        curl -fsSL --retry 3 --retry-delay 2 -o "$KP_DIR/kpimg" "https://github.com/bmax121/KernelPatch/releases/download/0.14.0/kpimg-linux"
         chmod +x "$KP_DIR/kptools-linux"
         sha256sum "$KP_DIR/kptools-linux" "$KP_DIR/kpimg"
         BEFORE=$(stat -c%s "$IMAGE_PATH")
-        "$KP_DIR/kptools-linux" -p -i "$IMAGE_PATH" -k "$KP_DIR/kpimg" -o "$IMAGE_PATH.kp"           || { echo "::error::kptools failed to patch $IMAGE_PATH"; exit 1; }
+        "$KP_DIR/kptools-linux" -p -i "$IMAGE_PATH" -k "$KP_DIR/kpimg-linux" -o "$IMAGE_PATH.kp"           || { echo "::error::kptools failed to patch $IMAGE_PATH"; exit 1; }
         AFTER=$(stat -c%s "$IMAGE_PATH.kp")
         [ "$AFTER" -gt "$BEFORE" ] || { echo "::error::KPM patch did not grow Image ($BEFORE -> $AFTER)"; exit 1; }
         mv -f "$IMAGE_PATH.kp" "$IMAGE_PATH"
-        echo "✅ KernelPatch embedded via kptools-linux + kpimg 0.14.0: $IMAGE_PATH ($BEFORE -> $AFTER bytes)"
+        echo "✅ KernelPatch embedded via kptools-linux + kpimg-linux 0.14.0 (bmax121): $IMAGE_PATH ($BEFORE -> $AFTER bytes)"
 
     - name: Boot test
       shell: bash
