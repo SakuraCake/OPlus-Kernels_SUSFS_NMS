@@ -25,7 +25,7 @@
   "unicode": false,
   "ntsync": true,
   "controllers": true,
-  "big_iso": false,
+  "big_iso": true,
   "blacklist_modules": "oplus_secure_guard_new,oplus_bsp_file_read_record",
   "uname": "5-g844001fb8721-ab14552068-4k",
   "ktimestamp": "Fri Dec  5 02:15:49 UTC 2025",
