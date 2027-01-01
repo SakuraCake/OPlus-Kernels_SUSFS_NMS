@@ -4363,7 +4363,7 @@ runs:
       shell: bash
       run: bash "$GITHUB_WORKSPACE/.github/scripts/boot_test.sh" "${{ steps.collect_stats.outputs.image }}"
 
-    - name: 🧬 KPM: embed KernelPatch runtime (SukiSU Nova)
+    - name: "🧬 KPM: embed KernelPatch runtime (SukiSU Nova)"
       shell: bash
       run: |
         set -euo pipefail
