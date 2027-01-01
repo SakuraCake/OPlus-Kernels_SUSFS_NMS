@@ -1,0 +1,22 @@
+name: QEMU KP stock control test
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install qemu and patch stock kernel
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends qemu-system-arm cpio clang lld
+          mkdir -p /tmp/kp
+          curl -fsSL -o /tmp/kp/kptools-linux https://github.com/bmax121/KernelPatch/releases/download/0.14.0/kptools-linux
+          curl -fsSL -o /tmp/kp/kpimg-linux https://github.com/bmax121/KernelPatch/releases/download/0.14.0/kpimg-linux
+          chmod +x /tmp/kp/kptools-linux
+          gzip -dc test/stock_Image.gz > /tmp/Image
+          /tmp/kp/kptools-linux -p -i /tmp/Image -k /tmp/kp/kpimg-linux -o /tmp/Image.kp
+      - name: QEMU boot stock+kp
+        run: |
+          bash .github/scripts/boot_test.sh /tmp/Image.kp 2>&1 | tail -n 120 || true
